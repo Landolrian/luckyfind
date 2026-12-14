@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lucky Find · Pricer</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111B3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pricer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="staff.css">
+</head>
+<body>
+
+<!-- ===== SIGN IN ===== -->
+<section class="screen signin" id="signin" hidden>
+  <div class="signin__box">
+    <svg class="clover" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#clover"/></svg>
+    <h1>Lucky Find</h1>
+    <p class="signin__sub">Pricer · for staff</p>
+    <form id="signinForm" autocomplete="on">
+      <label class="sr" for="pw">Password</label>
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="none" required>
+      <button class="btn" id="signinBtn" type="submit">Sign in</button>
+      <p class="err" id="signinErr" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== APP ===== -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="top__brand"><svg viewBox="-30 -30 60 60" aria-hidden="true"><use href="#clover"/></svg> Pricer</div>
+    <button class="top__out" id="signOut" type="button">Sign out</button>
+  </header>
+
+  <!-- capture -->
+  <section class="screen" id="capture">
+    <h2 class="title">What did we get?</h2>
+    <p class="lead">Snap the item. Add a photo of the tag or label if it has one.</p>
+
+    <div class="shots" id="shots">
+      <label class="shot shot--add shot--big" id="addFirst">
+        <input type="file" accept="image/*" capture="environment" id="camFirst" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9h14l3 5h6a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3h6z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="26" r="7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>
+        <span>Take a photo</span>
+      </label>
+    </div>
+    <label class="link pickphoto" id="pickWrap"><input type="file" accept="image/*" id="pickFirst" hidden>or choose from Photos</label>
+
+    <div class="extra" id="extra" hidden>
+      <label class="field">
+        <span>Anything to add? <em>optional</em></span>
+        <input id="note" type="text" placeholder="Size, brand on the tag, any flaws…" enterkeyhint="done">
+      </label>
+      <button class="btn btn--big" id="go" type="button">Price it</button>
+      <button class="link" id="clearShots" type="button">Start over</button>
+    </div>
+
+    <div class="typeit" id="typeit">
+      <p class="or"><span>or</span></p>
+      <form id="typeForm" class="typeit__row">
+        <input id="typed" type="text" placeholder="Type it: “Levi’s 501 jeans 32x30”" enterkeyhint="search">
+        <button class="btn btn--small" type="submit">Price</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- working -->
+  <section class="screen" id="working" hidden>
+    <div class="work__photo" id="workPhoto"></div>
+    <ol class="steps">
+      <li id="s1"><span class="dot"></span><div><b>Looking at it</b><small id="s1Text">Reading the photo…</small></div></li>
+      <li id="s2"><span class="dot"></span><div><b>Checking prices</b><small id="s2Text">Sold and listed prices across the web</small>
+        <div class="chips" id="chips"></div></div></li>
+      <li id="s3"><span class="dot"></span><div><b>Doing the math</b><small>Dropping bad matches and outliers</small></div></li>
+    </ol>
+    <p class="err" id="workErr" role="alert"></p>
+    <button class="link" id="workBack" type="button" hidden>Try again</button>
+  </section>
+
+  <!-- result -->
+  <section class="screen" id="result" hidden>
+    <div class="res__head">
+      <div class="res__thumb" id="resThumb"></div>
+      <div>
+        <p class="res__brand" id="resBrand"></p>
+        <h2 class="res__name" id="resName"></h2>
+        <p class="res__meta" id="resMeta"></p>
+      </div>
+    </div>
+
+    <div class="tagwrap"><div class="tagcard">
+      <span class="tagcard__hole" aria-hidden="true"></span>
+      <p class="tagcard__label">Tag it at</p>
+      <p class="tagcard__price" id="storePrice">$—</p>
+      <div class="tagcard__alts">
+        <span>Quick sale <b id="quickPrice">—</b></span>
+        <span>Top shelf <b id="topPrice">—</b></span>
+      </div>
+      <label class="slider">
+        <span><span id="pctText">35</span>% of what it sells for online</span>
+        <input type="range" id="pct" min="20" max="60" step="5" value="35">
+      </label>
+    </div></div>
+
+    <div class="nums">
+      <div class="num"><small>New / retail</small><b id="retail">—</b><span id="retailFrom"></span></div>
+      <div class="num"><small>Sells online for</small><b id="online">—</b><span id="onlineRange"></span></div>
+    </div>
+
+    <p class="conf" id="conf"></p>
+    <p class="tip" id="tip"></p>
+
+    <details class="found" open>
+      <summary><span id="foundTitle">What we found</span></summary>
+      <ul class="comps" id="comps"></ul>
+    </details>
+
+    <div class="also">
+      <p class="also__t">Double-check on</p>
+      <div class="also__links" id="links"></div>
+    </div>
+
+    <form class="research" id="research">
+      <label class="field"><span>Not quite right? Search different words</span>
+        <div class="typeit__row"><input id="requery" type="text" enterkeyhint="search"><button class="btn btn--small" type="submit">Search</button></div>
+      </label>
+    </form>
+
+    <button class="btn btn--big btn--ghost" id="another" type="button">Price another item</button>
+  </section>
+
+  <!-- history -->
+  <section class="screen" id="history" hidden>
+    <h2 class="title">History</h2>
+    <p class="lead" id="histLead">Everything the team has priced.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab is-on" data-tab="capture" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7l1.5 2.5h3a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-16A1.5 1.5 0 0 1 2.5 18.5v-10A1.5 1.5 0 0 1 4 7h3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      Price it</button>
+    <button class="tab" data-tab="history" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      History</button>
+  </nav>
+
+  <div class="a2hs" id="a2hs" hidden>
+    <p>Keep this on your phone: tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> then <b>Add to Home Screen</b>.</p>
+    <button type="button" id="a2hsClose" aria-label="Close">×</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="clover" transform="scale(.6)"><path d="M0 -4.5 C -3 -9 -19.5 -14.5 -19.5 -28.5 C -19.5 -38 -11.5 -42.5 -5.6 -40 C -2.6 -38.7 -0.8 -36 0 -32 C 0.8 -36 2.6 -38.7 5.6 -40 C 11.5 -42.5 19.5 -38 19.5 -28.5 C 19.5 -14.5 3 -9 0 -4.5 Z"/><path transform="rotate(120)" d="M0 -4.5 C -3 -9 -19.5 -14.5 -19.5 -28.5 C -19.5 -38 -11.5 -42.5 -5.6 -40 C -2.6 -38.7 -0.8 -36 0 -32 C 0.8 -36 2.6 -38.7 5.6 -40 C 11.5 -42.5 19.5 -38 19.5 -28.5 C 19.5 -14.5 3 -9 0 -4.5 Z"/><path transform="rotate(240)" d="M0 -4.5 C -3 -9 -19.5 -14.5 -19.5 -28.5 C -19.5 -38 -11.5 -42.5 -5.6 -40 C -2.6 -38.7 -0.8 -36 0 -32 C 0.8 -36 2.6 -38.7 5.6 -40 C 11.5 -42.5 19.5 -38 19.5 -28.5 C 19.5 -14.5 3 -9 0 -4.5 Z"/><path d="M-2.2 -1.5 Q 0 -4 2.2 -1.5 C 3.4 16 7.4 29.4 15.4 41.6 C 16.4 43.6 13.2 44.8 12 43 C 3 30 -1.6 16 -2.2 -1.5 Z"/></g></defs></svg>
+
+<script src="staff.js" defer></script>
+</body>
+</html>
